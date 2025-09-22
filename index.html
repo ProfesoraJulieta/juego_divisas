@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agencia de Viajes Mundial - Calculadora de Divisas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom styles to ensure number input arrows are visible */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-6xl">
+
+        <!-- Header -->
+        <header class="text-center mb-8 pt-4">
+            <h1 class="text-4xl md:text-5xl font-bold text-indigo-700 flex items-center justify-center gap-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="1.5">
+                    <defs>
+                        <linearGradient id="iconGradient" gradientTransform="rotate(45)">
+                            <stop offset="0%" stop-color="#818cf8" />
+                            <stop offset="100%" stop-color="#c084fc" />
+                        </linearGradient>
+                    </defs>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke="url(#iconGradient)"
+                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke="url(#iconGradient)"
+                        d="M3.25 9.226l.424 1.156a13.5 13.5 0 0016.652 0l.424-1.156M3.25 14.774l.424-1.156a13.5 13.5 0 0116.652 0l.424 1.156" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke="url(#iconGradient)"
+                        d="M12 2.25c-2.121 0-4.093.89-5.515 2.314M12 21.75c2.121 0 4.093-.89 5.515-2.314" />
+                </svg>
+                Agencia de Viajes Mundial
+            </h1>
+            <p class="text-lg text-gray-600 mt-2">¡Aprende a calcular el cambio de divisas mientras viajas por el mundo!
+            </p>
+        </header>
+
+        <!-- Top Bar: Success Counter and Reset Button -->
+        <div
+            class="bg-white/70 backdrop-blur-sm rounded-xl shadow-lg p-4 mb-4 flex justify-between items-center border border-gray-200">
+            <div class="text-center">
+                <p class="font-semibold text-indigo-700 text-lg">Viajes Exitosos</p>
+                <p id="success-counter" class="text-4xl font-bold text-indigo-600">0</p>
+            </div>
+            <button id="reset-button"
+                class="px-8 py-3 bg-red-500 text-white font-semibold text-lg rounded-lg hover:bg-red-600 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">Nuevo
+                Viaje</button>
+        </div>
+
+        <!-- Budget Display -->
+        <div
+            class="bg-white/70 backdrop-blur-sm rounded-xl shadow-lg p-6 mb-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-center border border-gray-200">
+            <div>
+                <h2 class="text-xl font-semibold text-gray-600">Presupuesto Inicial</h2>
+                <p id="initial-budget" class="text-3xl font-bold text-green-600"></p>
+            </div>
+            <div>
+                <h2 class="text-xl font-semibold text-gray-600">Presupuesto Gastado</h2>
+                <p id="spent-budget" class="text-3xl font-bold text-orange-500"></p>
+            </div>
+            <div>
+                <h2 class="text-xl font-semibold text-gray-600">Presupuesto Restante</h2>
+                <p id="remaining-budget" class="text-3xl font-bold text-indigo-600"></p>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-blue-100/80 border-l-4 border-blue-500 text-blue-800 p-4 rounded-lg mb-8 shadow-sm">
+            <h3 class="font-bold text-lg">¿Cómo jugar?</h3>
+            <p>1. Para "comprar" el souvenir, calcula cuántos CLP necesitas para pagar su precio exacto.</p>
+            <p>2. Ingresa los montos en CLP y en la moneda local en sus casillas.</p>
+            <p>3. Si tu cálculo es correcto, ¡comprarás el artículo y aparecerá un nuevo desafío!</p>
+        </div>
+
+        <!-- Countries Grid -->
+        <div id="countries-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Country cards will be dynamically inserted here by JavaScript -->
+        </div>
+
+    </div>
+
+    <!-- Modal de Felicitación -->
+    <div id="win-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl p-8 text-center max-w-sm mx-auto transform transition-all duration-300 scale-95 opacity-0"
+            id="win-modal-content">
+            <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-4">
+                <svg class="h-10 w-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">¡Excelente Trabajo!</h2>
+            <p id="win-message" class="text-gray-600 mb-6">Has demostrado ser un experto/a en el cambio de divisas.
+                ¡Felicidades!</p>
+            <button id="play-again-btn"
+                class="w-full px-4 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                Jugar de Nuevo
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let initialBudget;
+            let remainingBudget;
+            let currentSouvenirs = {}; // Tracks current souvenir for each visible country
+            let visibleCurrencies = [];
+            let successCount = 0;
+
+            const exchangeRates = {
+                USD: { rate: 1000, flag: '🇺🇸', name: 'Estados Unidos', symbol: '$' },
+                EUR: { rate: 1020, flag: '🇪🇸', name: 'España', symbol: '€' },
+                JPY: { rate: 6.2, flag: '🇯🇵', name: 'Japón', symbol: '¥' },
+                BRL: { rate: 175, flag: '🇧🇷', name: 'Brasil', symbol: 'R$' }
+            };
+
+            const souvenirs = {
+                USD: [
+                    { name: 'Estatua de la Libertad', price: 25.50 },
+                    { name: 'Gorra de los Yankees', price: 30.75 },
+                    { name: 'Chocolate Hershey\'s', price: 10.25 },
+                    { name: 'Ticket para un musical', price: 150.20 },
+                    { name: 'Llavero I ❤️ NY', price: 5.99 },
+                    { name: 'Libro de la MOMA', price: 45.00 }
+                ],
+                EUR: [
+                    { name: 'Abanico Flamenco', price: 20 },
+                    { name: 'Réplica Sagrada Familia', price: 35 },
+                    { name: 'Camiseta Real Madrid', price: 90 },
+                    { name: 'Paella para llevar', price: 15.50 },
+                    { name: 'Imán de nevera de Gaudí', price: 8.75 },
+                    { name: 'Botella de aceite de oliva', price: 22.00 }
+                ],
+                JPY: [
+                    { name: 'Maneki-neko', price: 2000 },
+                    { name: 'Set de Palillos', price: 1500 },
+                    { name: 'Figura de Anime', price: 4000 },
+                    { name: 'Kit de caligrafía', price: 3500 },
+                    { name: 'Abanico de seda', price: 2800 },
+                    { name: 'Dulces de té matcha', price: 1200 }
+                ],
+                BRL: [
+                    { name: 'Havaianas', price: 60 },
+                    { name: 'Cristo Redentor', price: 80 },
+                    { name: 'Camiseta de la selección', price: 250 },
+                    { name: 'Canga de playa', price: 100 },
+                    { name: 'Café brasileño', price: 45.50 },
+                    { name: 'Pão de queijo (porción)', price: 25.00 }
+                ]
+            };
+
+            const initialBudgetEl = document.getElementById('initial-budget');
+            const remainingBudgetEl = document.getElementById('remaining-budget');
+            const spentBudgetEl = document.getElementById('spent-budget');
+            const resetButton = document.getElementById('reset-button');
+            const countriesGrid = document.getElementById('countries-grid');
+            const winModal = document.getElementById('win-modal');
+            const winModalContent = document.getElementById('win-modal-content');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const winMessageEl = document.getElementById('win-message');
+            const successCounterEl = document.getElementById('success-counter');
+
+            function updateSuccessCounterDisplay() {
+                successCounterEl.textContent = successCount;
+            }
+
+            function generateRandomBudget() {
+                const minMultiple = 5; // 5 * 10000 = 50,000
+                const maxMultiple = 20; // 20 * 10000 = 200,000
+                const randomMultiple = Math.floor(Math.random() * (maxMultiple - minMultiple + 1)) + minMultiple;
+                return randomMultiple * 10000;
+            }
+
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            function formatCurrency(amount, currency = 'CLP') {
+                if (currency === 'CLP') {
+                    return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(amount);
+                }
+                return amount.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function updateBudgets() {
+                const spentBudget = initialBudget - remainingBudget;
+                initialBudgetEl.textContent = formatCurrency(initialBudget);
+                spentBudgetEl.textContent = formatCurrency(spentBudget);
+                remainingBudgetEl.textContent = formatCurrency(remainingBudget);
+
+                remainingBudgetEl.classList.remove('text-indigo-600', 'text-red-600');
+                if (remainingBudget < 0) {
+                    remainingBudgetEl.classList.add('text-red-600');
+                } else {
+                    remainingBudgetEl.classList.add('text-indigo-600');
+                }
+            }
+
+            function pickNewSouvenir(currencyCode) {
+                const allSouvenirs = souvenirs[currencyCode];
+                const current = currentSouvenirs[currencyCode];
+
+                let potentialNextSouvenirs = allSouvenirs;
+                if (current && allSouvenirs.length > 1) {
+                    potentialNextSouvenirs = allSouvenirs.filter(s => s.name !== current.name);
+                }
+
+                const randomIndex = Math.floor(Math.random() * potentialNextSouvenirs.length);
+                const newSouvenir = potentialNextSouvenirs[randomIndex];
+                currentSouvenirs[currencyCode] = newSouvenir;
+
+                const souvenirContainer = document.getElementById(`souvenir-${currencyCode}`);
+                if (souvenirContainer) {
+                    const country = exchangeRates[currencyCode];
+                    souvenirContainer.innerHTML = `
+                        <div class="bg-indigo-100 p-4 rounded-xl text-center shadow-inner">
+                            <p class="font-bold text-lg text-indigo-800">${newSouvenir.name}</p>
+                            <p class="text-indigo-600 font-semibold text-xl">${country.symbol} ${formatCurrency(newSouvenir.price, currencyCode)}</p>
+                        </div>`;
+                }
+                return newSouvenir;
+            }
+
+            function showWinModal(message) {
+                successCount++;
+                updateSuccessCounterDisplay();
+                localStorage.setItem('viajesExitosos', successCount);
+
+                winMessageEl.textContent = message;
+                winModal.classList.remove('hidden');
+                setTimeout(() => {
+                    winModalContent.classList.remove('scale-95', 'opacity-0');
+                    winModalContent.classList.add('scale-100', 'opacity-100');
+                }, 50);
+            }
+
+            function checkIfGameIsOver(reason) {
+                if (reason === 'spent') {
+                    showWinModal("¡Gastaste casi todo tu presupuesto! Eres un experto/a en cambios. ¡Felicidades!");
+                    return;
+                }
+
+                let canAffordAnything = false;
+                for (const currencyCode of visibleCurrencies) {
+                    const souvenir = currentSouvenirs[currencyCode];
+                    if (souvenir) {
+                        const priceInCLP = souvenir.price * exchangeRates[currencyCode].rate;
+                        if (remainingBudget >= priceInCLP) {
+                            canAffordAnything = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!canAffordAnything && remainingBudget > 0) {
+                    showWinModal("¡Compraste todo lo que pudiste con tu presupuesto! ¡Muy bien hecho!");
+                }
+            }
+
+
+            function createCountryCard(currencyCode, index) {
+                const country = exchangeRates[currencyCode];
+                const card = document.createElement('div');
+                card.className = 'bg-white/80 backdrop-blur-sm rounded-xl shadow-lg p-6 flex flex-col transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] border border-gray-200 fade-in';
+                card.style.animationDelay = `${index * 150}ms`;
+
+                card.innerHTML = `
+                    <div class="flex items-center mb-4">
+                        <span class="text-5xl mr-4">${country.flag}</span>
+                        <div>
+                            <h3 class="text-2xl font-bold">${country.name}</h3>
+                            <p class="text-gray-500">Moneda: ${currencyCode} (${country.symbol})</p>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-100/80 border-l-4 border-yellow-500 text-yellow-900 p-3 rounded-md mb-4 text-sm">
+                        <p class="font-bold">¡Pista para calcular!</p>
+                        <p class="mb-1">Para convertir tus <span class="font-bold">CLP</span> a <span class="font-bold">${currencyCode}</span>:</p>
+                        <p class="font-mono bg-yellow-200/60 inline-block px-2 py-1 rounded">CLP ÷ ${country.rate} = ${currencyCode}</p>
+                        <p class="mt-2 mb-1">Para saber el valor en <span class="font-bold">CLP</span>:</p>
+                        <p class="font-mono bg-yellow-200/60 inline-block px-2 py-1 rounded">${currencyCode} × ${country.rate} = CLP</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="font-semibold text-center mb-2">Objetivo Actual:</p>
+                        <div id="souvenir-${currencyCode}"></div>
+                    </div>
+                    
+                    <div class="space-y-4 flex-grow mt-auto">
+                        <div>
+                            <label for="clp-input-${currencyCode}" class="block text-sm font-medium text-gray-700 mb-1">1. Monto en CLP para la compra:</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
+                                <input type="text" inputmode="decimal" id="clp-input-${currencyCode}" class="block w-full rounded-lg border-gray-300 py-2.5 pl-7 pr-3 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm shadow-sm" placeholder="Monto en CLP">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="student-result-${currencyCode}" class="block text-sm font-medium text-gray-700 mb-1">2. Resultado en ${currencyCode}:</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">${country.symbol}</span>
+                                <input type="text" inputmode="decimal" id="student-result-${currencyCode}" class="block w-full rounded-lg border-gray-300 py-2.5 pl-8 pr-3 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm shadow-sm" placeholder="Tu cálculo aquí">
+                            </div>
+                        </div>
+                        <button id="check-btn-${currencyCode}" class="w-full px-4 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                            Verificar y Comprar
+                        </button>
+                        <div id="feedback-${currencyCode}" class="text-center p-3 bg-gray-50 rounded-lg min-h-[70px] flex items-center justify-center transition-all duration-300">
+                            <p class="text-gray-500 text-sm">El resultado de tu compra aparecerá aquí.</p>
+                        </div>
+                    </div>
+                `;
+                countriesGrid.appendChild(card);
+                pickNewSouvenir(currencyCode);
+
+                const checkBtn = document.getElementById(`check-btn-${currencyCode}`);
+                const clpInput = document.getElementById(`clp-input-${currencyCode}`);
+                const studentResultInput = document.getElementById(`student-result-${currencyCode}`);
+                const feedbackDiv = document.getElementById(`feedback-${currencyCode}`);
+
+                checkBtn.addEventListener('click', () => {
+                    const clpAmountStr = clpInput.value.replace(/\./g, '').replace(',', '.');
+                    const studentResultStr = studentResultInput.value.replace(/\./g, '').replace(',', '.');
+
+                    const clpAmount = parseFloat(clpAmountStr);
+                    const studentResult = parseFloat(studentResultStr);
+
+                    if (isNaN(clpAmount) || clpAmount <= 0 || isNaN(studentResult) || studentResult <= 0) {
+                        feedbackDiv.innerHTML = `<p class="text-red-600 font-semibold">Ingresa montos válidos en ambas casillas.</p>`;
+                        feedbackDiv.classList.add('bg-red-100');
+                        return;
+                    }
+
+                    if (clpAmount > remainingBudget) {
+                        feedbackDiv.innerHTML = `<p class="text-red-600 font-semibold">¡No tienes suficiente presupuesto para ese monto!</p>`;
+                        feedbackDiv.classList.add('bg-red-100');
+                        return;
+                    }
+
+                    const targetSouvenir = currentSouvenirs[currencyCode];
+                    const correctResultInLocal = targetSouvenir.price;
+                    const correctResultInCLP = targetSouvenir.price * country.rate;
+
+                    const clpMatch = Math.abs(correctResultInCLP - clpAmount) < 0.01;
+                    const localMatch = Math.abs(correctResultInLocal - studentResult) < 0.01;
+
+                    if (clpMatch && localMatch) {
+                        remainingBudget -= correctResultInCLP;
+
+                        feedbackDiv.innerHTML = `<p class="text-green-700 font-bold">¡Correcto! Compraste "${targetSouvenir.name}".</p>`;
+                        feedbackDiv.classList.remove('bg-red-100');
+                        feedbackDiv.classList.add('bg-green-100');
+
+                        clpInput.value = '';
+                        studentResultInput.value = '';
+                        updateBudgets();
+                        pickNewSouvenir(currencyCode);
+
+                        if (remainingBudget < initialBudget * 0.02) {
+                            checkIfGameIsOver('spent');
+                        } else {
+                            setTimeout(checkIfGameIsOver, 100);
+                        }
+
+                    } else {
+                        feedbackDiv.innerHTML = `<p class="text-red-600 font-bold">Cálculo incorrecto. ¡Revisa los números!</p>`;
+                        feedbackDiv.classList.add('bg-red-100');
+                    }
+                });
+            }
+
+            function startNewGame() {
+                winModal.classList.add('hidden');
+                winModalContent.classList.add('scale-95', 'opacity-0');
+                initialBudget = generateRandomBudget();
+                remainingBudget = initialBudget;
+                countriesGrid.innerHTML = '';
+                currentSouvenirs = {};
+
+                const countryCount = (Math.floor(Math.random() * 2) * 2) + 2;
+                const otherCurrencies = Object.keys(exchangeRates).filter(c => c !== 'USD');
+                const shuffledOthers = shuffleArray([...otherCurrencies]);
+
+                visibleCurrencies = ['USD'];
+                const remainingCount = countryCount - 1;
+                visibleCurrencies.push(...shuffledOthers.slice(0, remainingCount));
+
+                const finalShuffledSelection = shuffleArray(visibleCurrencies);
+
+                finalShuffledSelection.forEach((currency, index) => {
+                    createCountryCard(currency, index);
+                });
+
+                updateBudgets();
+            }
+
+            function initializeCounter() {
+                const savedCount = localStorage.getItem('viajesExitosos');
+                if (savedCount) {
+                    successCount = parseInt(savedCount, 10);
+                }
+                updateSuccessCounterDisplay();
+            }
+
+            initializeCounter();
+            resetButton.addEventListener('click', startNewGame);
+            playAgainBtn.addEventListener('click', startNewGame);
+            startNewGame();
+        });
+    </script>
+</body>
+
+</html>
